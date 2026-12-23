@@ -30,7 +30,9 @@ export const updateAssistant = async (req,res)=>{
     return res.status(200).json(user)
   }
   catch(error){
-    return res.status(400).json({ message: "updateAssistant error" });
+        console.log("updateAssistant error:", error.message || error);
+       return res.status(400).json({ message: "updateAssistant error" });
+    // return res.status(400).json({ message: "updateAssistant error" });
  
   }
 }
@@ -45,7 +47,9 @@ export const askToAssistant=async(req,res)=>{
     const userName =user.name
     const assistantName =user.assistantName
     const result = await geminiReaponse(command,assistantName,userName)
-
+     if (!result) {
+      return res.status(502).json({ response: "AI abhi busy hai, dobara boliye" });
+    }
     const jsonMatch=result.match(/{[\s\S]*}/)
      if(!jsonMatch){
       return res.status(400).json({response:"sorry i can't understand"})

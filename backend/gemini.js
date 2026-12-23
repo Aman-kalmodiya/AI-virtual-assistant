@@ -43,20 +43,39 @@ Important:
 now your userInput- ${command}
 `;
 
-    const result = await axios.post(apiUrl, {
-      contents: [
-        {
-          parts: [
-            {
-              text: prompt,
-            },
-          ],
+//     const result = await axios.post(apiUrl, {
+//       contents: [
+//         {
+//           parts: [
+//             {
+//               text: prompt,
+//             },
+//           ],
+//         },
+//       ],
+//     });
+//     return result.data.candidates[0].content.parts[0].text;
+//   } catch (error) {
+//     console.log("gemini api error", error);
+//   }
+// };
+// export default geminiResponse;
+    const start = Date.now();
+    const result = await axios.post(
+      apiUrl,
+      {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          thinkingConfig: { thinkingLevel: "minimal" },
+          responseMimeType: "application/json",
         },
-      ],
-    });
+      },
+      { timeout: 15000 }
+    );
+    console.log("Gemini time (ms):", Date.now() - start);
     return result.data.candidates[0].content.parts[0].text;
   } catch (error) {
-    console.log("gemini api error", error);
+    console.log("gemini api error", error.response?.status, error.message);
   }
 };
 export default geminiResponse;
