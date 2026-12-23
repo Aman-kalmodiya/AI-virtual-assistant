@@ -2,7 +2,6 @@ import jwt from "jsonwebtoken"
 const isAuth = async (req,res,next)=>{
    
     try{
-        console.log("cookie",req.cookies)
         const token = req.cookies.token
         if(!token){
             
