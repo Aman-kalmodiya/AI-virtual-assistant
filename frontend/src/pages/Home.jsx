@@ -180,21 +180,42 @@ useEffect(() => {
   //   }
   // };
 
-  recognition.onresult = async (e) => {
-    const transcript = e.results[e.results.length - 1][0].transcript.trim();
-    if (transcript.toLowerCase().includes(userData.assistantName.toLowerCase())) {
-      setAiText("");
-      setUserText(transcript);
-      recognition.stop();
-      isRecognizingRef.current = false;
-      setListening(false);
-      const data = await getGeminiResponse(transcript);
-      handleCommand(data);
-      setAiText(data.response);
-      setUserText("");
-    }
-  };
+  // yeh uncomment krna he 
+  // recognition.onresult = async (e) => {
+  //   const transcript = e.results[e.results.length - 1][0].transcript.trim();
+  //   if (transcript.toLowerCase().includes(userData.assistantName.toLowerCase())) {
+  //     setAiText("");
+  //     setUserText(transcript);
+  //     recognition.stop();
+  //     isRecognizingRef.current = false;
+  //     setListening(false);
+  //     const data = await getGeminiResponse(transcript);
+  //     handleCommand(data);
+  //     setAiText(data.response);
+  //     setUserText("");
+  //   }
+  // };
 
+    recognition.onresult = async (e) => {
+    const transcript = e.results[e.results.length - 1][0].transcript.trim();
+    if (!transcript.toLowerCase().includes(userData.assistantName.toLowerCase())) return;
+
+    isSpeakingRef.current = true;
+    recognition.stop();
+    setListening(false);
+    setUserText(transcript);
+    setAiText("Soch raha hoon...");
+
+    const data = await getGeminiResponse(transcript);
+    if (!data) {
+      setUserText("");
+      speak("Sorry, dobara boliye.");
+      return;
+    }
+    handleCommand(data);
+    setAiText(data.response);
+    setUserText("");
+  };
 
     const greeting = new SpeechSynthesisUtterance(`Hello ${userData.name}, what can I help you with?`);
     greeting.lang = 'hi-IN';
